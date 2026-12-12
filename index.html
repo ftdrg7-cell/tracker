@@ -13,7 +13,7 @@
 
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js');
+      navigator.serviceWorker.register('sw.js').catch(() => {});
     }
   </script>
 
@@ -42,6 +42,16 @@
     .splash-logo { font-size: 2rem; font-weight: 900; letter-spacing: 1.5px; color: var(--primary); }
     .splash-sub { color: var(--text-muted); font-size: 0.8rem; margin-top: 6px; letter-spacing: 1px; }
     @keyframes fadeOutSplash { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+
+    /* Toast Notification */
+    #app-toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      background: #272727; border: 1px solid var(--border); color: #fff;
+      padding: 8px 16px; border-radius: 99px; font-size: 0.78rem; font-weight: 700;
+      z-index: 10000; opacity: 0; pointer-events: none; transition: opacity 0.25s;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+    }
+    #app-toast.show { opacity: 1; }
 
     /* Top Header */
     header {
@@ -137,7 +147,14 @@
     .food-row-macros { font-size: 0.7rem; color: var(--text-muted); margin-top: 1px; }
     .food-row-right { display: flex; align-items: center; gap: 10px; }
     .food-row-kcal { font-weight: 700; color: var(--text); font-size: 0.82rem; }
-    .food-del-btn { color: var(--danger); font-weight: 700; cursor: pointer; padding: 2px 6px; font-size: 0.9rem; }
+    .food-del-btn {
+      color: var(--danger); font-weight: 700; cursor: pointer; padding: 4px 8px;
+      font-size: 0.9rem; border-radius: 8px; transition: background 0.15s, transform 0.15s;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    .food-del-btn.holding {
+      background: var(--danger); color: #fff; transform: scale(1.15);
+    }
 
     /* Visual Water Glasses Card */
     .water-glasses-grid { display: flex; justify-content: space-between; gap: 6px; margin-top: 12px; }
@@ -182,6 +199,15 @@
       background: var(--card-inner); color: var(--text); border: 1px solid var(--border);
       padding: 10px 14px; border-radius: 12px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
     }
+    .btn-google {
+      background: rgba(56, 189, 248, 0.15); color: var(--blue); border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 8px 10px; border-radius: 10px; font-weight: 700; font-size: 0.74rem; cursor: pointer; width: 100%; margin-top: 6px;
+    }
+    .match-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .match-chip {
+      background: #1a1a1a; border: 1px solid var(--border); color: var(--text);
+      font-size: 0.68rem; padding: 4px 8px; border-radius: 99px; cursor: pointer;
+    }
 
     /* Full Screen Food Picker Modal (Lifesum Style) */
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 9999; align-items: flex-end; justify-content: center; }
@@ -193,7 +219,7 @@
     }
     .modal-box {
       background: var(--card-bg); width: 100%; max-width: 400px; border-radius: 20px;
-      padding: 18px; border: 1px solid var(--border); max-height: 85vh; overflow-y: auto;
+      padding: 18px; border: 1px solid var(--border); max-height: 88vh; overflow-y: auto;
     }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
@@ -220,6 +246,8 @@
   </style>
 </head>
 <body>
+
+  <div id="app-toast">Hold ✕ 0.6s to delete</div>
 
   <!-- Splash Screen -->
   <div id="splash-screen">
@@ -251,7 +279,7 @@
 
     <!-- PAGE 1: DIARY (LIFESUM STYLE) -->
     <div id="tab-diet" class="page-section active">
-      
+
       <!-- Circular Summary Card -->
       <div class="summary-card">
         <div class="ring-row">
@@ -421,17 +449,19 @@
     </div>
   </div>
 
-  <!-- MODAL 2: CREATE NEW FOOD -->
+  <!-- MODAL 2: CREATE NEW FOOD (UPGRADED DESI + FUZZY + GOOGLE SEARCH ENGINE) -->
   <div class="modal center-modal" id="add-food-modal">
     <div class="modal-box">
       <h2 style="font-size:1rem; margin-bottom:12px;">Create Custom Food</h2>
       <div style="background:var(--card-inner); padding:10px; border-radius:12px; margin-bottom:12px;">
-        <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px;">🌐 AUTO SEARCH NUTRITION</div>
+        <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px;">🌐 SMART SEARCH NUTRITION (DESI + GLOBAL)</div>
         <div style="display:flex; gap:6px;">
-          <input type="text" id="auto-food-query" placeholder="e.g. Oats, Whey, Chicken">
+          <input type="text" id="auto-food-query" placeholder="e.g. Chicken kasha, Baingan bharta, Peanut..." onkeydown="if(event.key==='Enter') autoSearchFood()">
           <button class="btn-primary" style="width:85px;" onclick="autoSearchFood()">Search</button>
         </div>
-        <div id="auto-search-status" style="font-size:0.7rem; color:var(--primary); margin-top:4px;"></div>
+        <div id="auto-search-status" style="font-size:0.7rem; color:var(--primary); margin-top:5px;"></div>
+        <div id="auto-search-chips" class="match-chips"></div>
+        <button id="google-search-fallback" class="btn-google" style="display:none;" onclick="searchOnGoogleFallback()">🔍 Check Exact 100g Macros on Google</button>
       </div>
 
       <div style="display:flex; flex-direction:column; gap:8px;">
@@ -537,6 +567,60 @@
     const db = firebase.firestore();
     let currentUser = null;
 
+    // SEARCH-ONLY DESI + BODYBUILDING REFERENCE ENGINE
+    // (Never auto-injected into your foodsDb—zero duplicates!)
+    const SEARCH_ENGINE_DB = [
+      { name: "Chicken Kasha", unit: "g", cal: 195, pro: 17.5, carb: 5.5, fat: 11.5, tags: ["chicken kasha", "chicken kosha", "kasha"] },
+      { name: "Chicken Curry (Home Style)", unit: "g", cal: 165, pro: 16.0, carb: 4.5, fat: 9.0, tags: ["chicken curry", "chicken gravy", "chicken"] },
+      { name: "Boiled Chicken Breast", unit: "g", cal: 165, pro: 31.0, carb: 0.0, fat: 3.6, tags: ["boiled chicken", "chicken breast", "chicken"] },
+      { name: "Chicken Breast (Raw Weight)", unit: "g", cal: 120, pro: 22.5, carb: 0.0, fat: 2.6, tags: ["raw chicken", "chicken breast"] },
+      { name: "Chicken Biryani", unit: "g", cal: 175, pro: 9.5, carb: 21.0, fat: 6.0, tags: ["biryani", "chicken biryani"] },
+      { name: "Mutton Kasha / Curry", unit: "g", cal: 245, pro: 16.5, carb: 5.0, fat: 17.5, tags: ["mutton", "mutton kasha", "mutton curry"] },
+      { name: "Fish Curry (Rohu / Katla)", unit: "g", cal: 145, pro: 14.5, carb: 4.0, fat: 7.8, tags: ["fish", "fish curry", "machha", "machli"] },
+      { name: "Anda Bhurji Curry", unit: "g", cal: 168, pro: 10.5, carb: 5.2, fat: 11.8, tags: ["anda bhurji", "anda bhurji curry", "egg bhurji", "anda"] },
+      { name: "Egg Curry (Boiled Eggs + Gravy)", unit: "g", cal: 135, pro: 8.2, carb: 4.8, fat: 9.2, tags: ["egg curry", "anda curry"] },
+      { name: "Whole Egg (1 Large)", unit: "pcs", cal: 75, pro: 6.0, carb: 0.6, fat: 5.0, tags: ["egg", "anda", "boiled egg"] },
+      { name: "Egg White (1 Large)", unit: "pcs", cal: 17, pro: 3.6, carb: 0.2, fat: 0.1, tags: ["egg white"] },
+
+      { name: "Baingan Bharta", unit: "g", cal: 95, pro: 2.1, carb: 10.5, fat: 5.2, tags: ["baingan bharta", "baigan bharta", "baigana bharta", "brinjal", "baingan"] },
+      { name: "Aloo Gobhi Sabzi", unit: "g", cal: 92, pro: 2.2, carb: 12.5, fat: 3.8, tags: ["aloo gobhi", "cauliflower sabji", "gobhi"] },
+      { name: "Bhindi Masala", unit: "g", cal: 105, pro: 2.4, carb: 11.0, fat: 5.8, tags: ["bhindi", "ladyfinger", "okra"] },
+      { name: "Chikkudukaya Kura", unit: "g", cal: 88, pro: 3.8, carb: 11.2, fat: 3.1, tags: ["chikkudukaya", "sem", "beans curry"] },
+      { name: "Mix Veg Sabzi", unit: "g", cal: 96, pro: 2.8, carb: 11.5, fat: 4.2, tags: ["mix veg", "sabzi", "bhaji"] },
+      { name: "Palak Paneer", unit: "g", cal: 165, pro: 8.5, carb: 6.5, fat: 11.8, tags: ["palak paneer", "paneer"] },
+      { name: "Paneer Bhurji", unit: "g", cal: 235, pro: 14.5, carb: 5.0, fat: 17.5, tags: ["paneer bhurji", "paneer"] },
+      { name: "Soya Chunks Curry / Bhurji", unit: "g", cal: 185, pro: 21.0, carb: 14.5, fat: 4.8, tags: ["soya curry", "soya bhurji", "soya"] },
+      { name: "Chana Masala / Ghuguni", unit: "g", cal: 125, pro: 6.2, carb: 18.5, fat: 3.0, tags: ["chana masala", "ghuguni", "ghugni", "chole"] },
+      { name: "Rajma Masala", unit: "g", cal: 130, pro: 6.5, carb: 19.5, fat: 2.8, tags: ["rajma", "kidney beans"] },
+      { name: "Cooked Dal (Toor / Moong)", unit: "g", cal: 105, pro: 7.0, carb: 18.0, fat: 1.5, tags: ["dal", "cooked dal", "boiled dal", "dal tadka"] },
+      { name: "Sambar", unit: "g", cal: 65, pro: 3.2, carb: 9.5, fat: 1.5, tags: ["sambar", "sambhar"] },
+
+      { name: "Peanut (Raw / Roasted)", unit: "g", cal: 567, pro: 25.8, carb: 16.1, fat: 49.2, tags: ["peanut", "pinod", "peenut", "moongfali", "mungfali"] },
+      { name: "Boiled Peanuts", unit: "g", cal: 318, pro: 13.5, carb: 21.3, fat: 22.0, tags: ["boiled peanut", "peanut"] },
+      { name: "Soya Chunks (Raw Dry)", unit: "g", cal: 345, pro: 52.0, carb: 33.0, fat: 0.5, tags: ["soya", "soya chunks", "soyabean", "nutrela"] },
+      { name: "Toned Milk", unit: "ml", cal: 58, pro: 3.2, carb: 4.8, fat: 3.0, tags: ["milk", "toned milk", "doodh"] },
+      { name: "Double Toned Milk", unit: "ml", cal: 46, pro: 3.3, carb: 4.9, fat: 1.5, tags: ["double toned milk", "milk"] },
+      { name: "Curd / Dahi", unit: "g", cal: 60, pro: 3.1, carb: 4.7, fat: 3.3, tags: ["curd", "dahi"] },
+      { name: "Paneer (Raw)", unit: "g", cal: 265, pro: 18.3, carb: 1.2, fat: 20.8, tags: ["paneer"] },
+      { name: "Moong Sprouts (Raw)", unit: "g", cal: 350, pro: 24.0, carb: 60.0, fat: 1.2, tags: ["moong", "sprouts"] },
+      { name: "Boiled Moong", unit: "g", cal: 105, pro: 7.5, carb: 19.0, fat: 0.4, tags: ["boiled moong", "moong"] },
+      { name: "Boiled Black Chana", unit: "g", cal: 164, pro: 8.9, carb: 27.4, fat: 2.6, tags: ["boiled chana", "chana", "kala chana"] },
+      { name: "Whey Protein (1 Scoop)", unit: "pcs", cal: 120, pro: 24.0, carb: 3.0, fat: 1.5, tags: ["whey", "protein"] },
+
+      { name: "Cooked White Rice", unit: "g", cal: 130, pro: 2.7, carb: 28.0, fat: 0.3, tags: ["rice", "chawal", "bhat"] },
+      { name: "Roti (1 Medium)", unit: "pcs", cal: 85, pro: 3.0, carb: 17.0, fat: 0.5, tags: ["roti", "chapati", "phulka"] },
+      { name: "Idli (1 Medium)", unit: "pcs", cal: 72, pro: 2.0, carb: 15.0, fat: 0.3, tags: ["idli", "idly"] },
+      { name: "Coconut Chutney", unit: "g", cal: 180, pro: 2.5, carb: 8.0, fat: 16.0, tags: ["coconut chutney", "narial chutney", "chutney"] },
+      { name: "Poha / Upma Cooked", unit: "g", cal: 130, pro: 2.8, carb: 23.0, fat: 3.0, tags: ["poha", "upma"] },
+      { name: "Besan Chilla (1 Medium)", unit: "pcs", cal: 145, pro: 7.2, carb: 18.0, fat: 4.5, tags: ["besan chilla", "chilla"] },
+      { name: "Rolled Oats (Dry)", unit: "g", cal: 389, pro: 16.9, carb: 66.3, fat: 6.9, tags: ["oats", "oatmeal"] },
+      { name: "Murmura / Mudhi", unit: "g", cal: 400, pro: 6.0, carb: 73.0, fat: 1.5, tags: ["murmura", "mudhi"] },
+      { name: "Bread (Wheat / White)", unit: "g", cal: 270, pro: 7.8, carb: 51.0, fat: 3.6, tags: ["bread"] },
+      { name: "Banana", unit: "pcs", cal: 105, pro: 1.3, carb: 27.0, fat: 0.3, tags: ["banana", "kela"] },
+      { name: "Guava (Amrood)", unit: "g", cal: 68, pro: 2.6, carb: 14.3, fat: 0.95, tags: ["guava", "amrood"] },
+      { name: "Honey (1 Tsp)", unit: "pcs", cal: 21, pro: 0.0, carb: 5.7, fat: 0.0, tags: ["honey", "shahad"] }
+    ];
+
     const DEFAULT_FOODS = [
       { id: "toned_milk", name: "Toned Milk", unit: "ml", cal: 58, pro: 3.2, carb: 4.8, fat: 3.0, per: 100 },
       { id: "soya_raw", name: "Soya Chunks (Raw)", unit: "g", cal: 345, pro: 52.0, carb: 33.0, fat: 0.5, per: 100 },
@@ -588,6 +672,52 @@
     let viewingHistoryIndex = null;
     let activeMealTarget = "Breakfast";
     let selectedFoodForPortion = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('app-toast');
+      if (!el) return;
+      el.innerText = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    // Strict 0.6s Long-Press Helper (prevents accidental tap delete)
+    function attachLongPressDelete(el, foodId) {
+      let timer = null;
+      let triggered = false;
+
+      const start = () => {
+        triggered = false;
+        el.classList.add('holding');
+        timer = setTimeout(() => {
+          triggered = true;
+          el.classList.remove('holding');
+          if (navigator.vibrate) navigator.vibrate(40);
+          deleteFood(foodId);
+          showToast('Deleted');
+        }, 600);
+      };
+
+      const cancel = () => {
+        clearTimeout(timer);
+        el.classList.remove('holding');
+      };
+
+      el.addEventListener('touchstart', start, { passive: true });
+      el.addEventListener('touchend', () => {
+        cancel();
+        if (!triggered) showToast('Hold ✕ 0.6s to delete');
+      });
+      el.addEventListener('touchmove', cancel, { passive: true });
+      el.addEventListener('mousedown', start);
+      el.addEventListener('mouseup', () => {
+        cancel();
+        if (!triggered) showToast('Hold ✕ 0.6s to delete');
+      });
+      el.addEventListener('mouseleave', cancel);
+      el.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
 
     function save() {
       localStorage.setItem('ftdrgCutData_v2', JSON.stringify(appData));
@@ -701,7 +831,6 @@
         : appData.foodLogs;
 
       container.innerHTML = MEAL_CATEGORIES.map(meal => {
-        // Backward compatibility: logs without a meal tag default to Breakfast
         const mealItems = activeLogs.filter(item => (item.meal || "Breakfast") === meal.id);
         const mealCal = mealItems.reduce((sum, x) => sum + (x.cal || 0), 0);
         const recCal = Math.round(appData.targets.cal * meal.recRatio);
@@ -716,7 +845,7 @@
                 </div>
                 <div class="food-row-right">
                   <span class="food-row-kcal">${item.cal} kcal</span>
-                  <span class="food-del-btn" onclick="deleteFood(${item.id})">✕</span>
+                  <span class="food-del-btn" data-food-id="${item.id}">✕</span>
                 </div>
               </div>
             `).join('')}
@@ -739,6 +868,12 @@
           </div>
         `;
       }).join('');
+
+      // Bind strict 0.6s long press on every delete button
+      container.querySelectorAll('.food-del-btn').forEach(btn => {
+        const id = Number(btn.getAttribute('data-food-id'));
+        attachLongPressDelete(btn, id);
+      });
     }
 
     // --- LIFESUM FOOD PICKER MODAL ---
@@ -758,7 +893,7 @@
       const filtered = appData.foodsDb.filter(f => f.name.toLowerCase().includes(term));
 
       if (filtered.length === 0) {
-        list.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:20px; font-size:0.82rem;">No food found. Tap "+ New Food" above to add it!</div>`;
+        list.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:20px; font-size:0.82rem;">No food found. Tap "+ New Food" above to search & add it!</div>`;
         return;
       }
 
@@ -970,32 +1105,123 @@
       }
     }
 
-    // --- CUSTOM FOOD & DB MANAGER ---
+    // --- FUZZY MATCHING + HYBRID DESI & GLOBAL NUTRITION SEARCH ---
+    function strSimilarity(s1, s2) {
+      s1 = s1.toLowerCase().trim();
+      s2 = s2.toLowerCase().trim();
+      if (s2.includes(s1) || s1.includes(s2)) return 0.95;
+      const costs = [];
+      for (let i = 0; i <= s1.length; i++) {
+        let lastVal = i;
+        for (let j = 0; j <= s2.length; j++) {
+          if (i === 0) costs[j] = j;
+          else if (j > 0) {
+            let newVal = costs[j - 1];
+            if (s1.charAt(i - 1) !== s2.charAt(j - 1)) {
+              newVal = Math.min(Math.min(newVal, lastVal), costs[j]) + 1;
+            }
+            costs[j - 1] = lastVal;
+            lastVal = newVal;
+          }
+        }
+        if (i > 0) costs[s2.length] = lastVal;
+      }
+      const maxLen = Math.max(s1.length, s2.length);
+      return maxLen === 0 ? 1 : (maxLen - costs[s2.length]) / maxLen;
+    }
+
+    function fillCustomFoodFields(item) {
+      document.getElementById('new-food-name').value = item.name;
+      document.getElementById('new-food-unit').value = item.unit || "g";
+      document.getElementById('new-food-cal').value = item.cal;
+      document.getElementById('new-food-pro').value = item.pro;
+      document.getElementById('new-food-carb').value = item.carb;
+      document.getElementById('new-food-fat').value = item.fat;
+    }
+
     async function autoSearchFood() {
       const query = document.getElementById('auto-food-query').value.trim();
       const statusEl = document.getElementById('auto-search-status');
+      const chipsEl = document.getElementById('auto-search-chips');
+      const googleBtn = document.getElementById('google-search-fallback');
+      chipsEl.innerHTML = '';
+
       if (!query) return alert("Search term enter karo!");
 
-      statusEl.innerText = "Searching nutrition database...";
+      googleBtn.style.display = 'block';
+      statusEl.style.color = 'var(--primary)';
+      statusEl.innerText = "Searching Desi & Global database...";
+
+      // 1. Search built-in SEARCH_ENGINE_DB (Search-only, never pollutes foodsDb)
+      const scored = SEARCH_ENGINE_DB.map(item => {
+        let best = strSimilarity(query, item.name);
+        if (item.tags) {
+          item.tags.forEach(t => {
+            const s = strSimilarity(query, t);
+            if (s > best) best = s;
+          });
+        }
+        return { item, score: best };
+      }).filter(x => x.score >= 0.48).sort((a, b) => b.score - a.score);
+
+      if (scored.length > 0) {
+        const top = scored[0].item;
+        fillCustomFoodFields(top);
+        statusEl.innerText = `✓ Found: ${top.name} (Click "Save Food" below to save)`;
+
+        scored.slice(0, 5).forEach(s => {
+          const chip = document.createElement('button');
+          chip.className = 'match-chip';
+          chip.innerText = `${s.item.name} (${s.item.cal} kcal)`;
+          chip.onclick = () => {
+            fillCustomFoodFields(s.item);
+            statusEl.innerText = `✓ Selected: ${s.item.name}`;
+          };
+          chipsEl.appendChild(chip);
+        });
+        return;
+      }
+
+      // 2. Online OpenFoodFacts fallback
+      if (!navigator.onLine) {
+        statusEl.style.color = 'var(--warning)';
+        statusEl.innerText = "Offline & not in built-in search. Fill manually below once.";
+        document.getElementById('new-food-name').value = query;
+        return;
+      }
+
       try {
-        const res = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=1`);
+        const res = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=3`);
         const data = await res.json();
-        if (data.products && data.products.length > 0) {
-          const p = data.products[0];
+        const valid = (data.products || []).filter(p => p.product_name && p.nutriments && p.nutriments['energy-kcal_100g']);
+        if (valid.length > 0) {
+          const p = valid[0];
           const n = p.nutriments || {};
-          document.getElementById('new-food-name').value = p.product_name || query;
-          document.getElementById('new-food-unit').value = "g";
-          document.getElementById('new-food-cal').value = Math.round(n['energy-kcal_100g'] || 0);
-          document.getElementById('new-food-pro').value = Number((n.proteins_100g || 0).toFixed(1));
-          document.getElementById('new-food-carb').value = Number((n.carbohydrates_100g || 0).toFixed(1));
-          document.getElementById('new-food-fat').value = Number((n.fat_100g || 0).toFixed(1));
-          statusEl.innerText = "✓ Found! Review and click Save.";
+          fillCustomFoodFields({
+            name: p.product_name || query,
+            unit: "g",
+            cal: Math.round(n['energy-kcal_100g'] || 0),
+            pro: Number((n.proteins_100g || 0).toFixed(1)),
+            carb: Number((n.carbohydrates_100g || 0).toFixed(1)),
+            fat: Number((n.fat_100g || 0).toFixed(1))
+          });
+          statusEl.innerText = "✓ Found online! Review and click Save Food.";
         } else {
-          statusEl.innerText = "Online nahi mila, niche manually fill karein.";
+          statusEl.style.color = 'var(--warning)';
+          statusEl.innerText = "Not in DB. Tap Google button below to check macros!";
+          document.getElementById('new-food-name').value = query;
         }
       } catch (err) {
-        statusEl.innerText = "Search error. Fill manually below.";
+        statusEl.style.color = 'var(--warning)';
+        statusEl.innerText = "Tap Google button below to check exact 100g macros!";
+        document.getElementById('new-food-name').value = query;
       }
+    }
+
+    function searchOnGoogleFallback() {
+      const q = document.getElementById('auto-food-query').value.trim() || document.getElementById('new-food-name').value.trim();
+      if (!q) return;
+      window.open(`https://www.google.com/search?q=${encodeURIComponent(q + ' nutrition per 100g calories protein carbs fat')}`, '_blank');
     }
 
     function saveNewCustomFood() {
@@ -1104,7 +1330,13 @@
 
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-    function openAddFoodModal() { openModal('add-food-modal'); }
+    function openAddFoodModal() {
+      document.getElementById('auto-food-query').value = '';
+      document.getElementById('auto-search-status').innerText = '';
+      document.getElementById('auto-search-chips').innerHTML = '';
+      document.getElementById('google-search-fallback').style.display = 'none';
+      openModal('add-food-modal');
+    }
 
     // --- FIREBASE AUTH & SYNC ---
     auth.onAuthStateChanged(async (user) => {
