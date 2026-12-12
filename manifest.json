@@ -1,11 +1,13 @@
 {
-  "name": "ftdrg Tracker",
-  "short_name": "ftdrg",
-  "start_url": "/tracker/",
-  "scope": "/tracker/",
+  "name": "ft.drg tracker",
+  "short_name": "ft.drg",
+  "description": "Personal Bodybuilding, Macro & Workout Tracker",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#090d16",
-  "theme_color": "#090d16",
+  "orientation": "portrait",
+  "background_color": "#0b0e0c",
+  "theme_color": "#0b0e0c",
   "icons": [
     {
       "src": "icon.png",
