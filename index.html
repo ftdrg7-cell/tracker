@@ -22,7 +22,7 @@
       --bg: #121212;
       --card-bg: #1e1e1e;
       --card-inner: #272727;
-      --primary: #00c875; /* Lifesum Emerald Green */
+      --primary: #00c875;
       --blue: #38bdf8;
       --text: #ffffff;
       --text-muted: #9e9e9e;
@@ -30,7 +30,7 @@
       --danger: #ff5252;
       --warning: #ffb74d;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--text); padding-bottom: 95px; overflow-x: hidden; }
 
     /* Splash Screen */
@@ -140,7 +140,7 @@
     .meal-logs-wrap { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
     .food-row {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 6px 4px; font-size: 0.8rem; user-select: none; -webkit-user-select: none;
+      padding: 6px 4px; font-size: 0.8rem; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     }
     .food-row-left { display: flex; flex-direction: column; }
     .food-row-title { font-weight: 600; color: var(--text); }
@@ -148,9 +148,9 @@
     .food-row-right { display: flex; align-items: center; gap: 10px; }
     .food-row-kcal { font-weight: 700; color: var(--text); font-size: 0.82rem; }
     .food-del-btn {
-      color: var(--danger); font-weight: 700; cursor: pointer; padding: 4px 8px;
-      font-size: 0.9rem; border-radius: 8px; transition: background 0.15s, transform 0.15s;
-      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      color: var(--danger); font-weight: 700; cursor: pointer; padding: 6px 10px;
+      font-size: 0.95rem; border-radius: 8px; transition: background 0.15s, transform 0.15s;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
     }
     .food-del-btn.holding {
       background: var(--danger); color: #fff; transform: scale(1.15);
@@ -170,7 +170,7 @@
       box-shadow: 0 0 10px rgba(56, 189, 248, 0.15);
     }
 
-    /* Bottom Navigation Bar (Lifesum Style) */
+    /* Bottom Navigation Bar */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: 68px;
       background: rgba(24, 24, 24, 0.96); backdrop-filter: blur(14px);
@@ -209,7 +209,7 @@
       font-size: 0.68rem; padding: 4px 8px; border-radius: 99px; cursor: pointer;
     }
 
-    /* Full Screen Food Picker Modal (Lifesum Style) */
+    /* Full Screen Food Picker Modal */
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 9999; align-items: flex-end; justify-content: center; }
     .modal.center-modal { align-items: center; padding: 16px; }
     .modal-sheet {
@@ -227,11 +227,13 @@
     .picker-item {
       background: var(--card-inner); padding: 12px 14px; border-radius: 14px;
       display: flex; justify-content: space-between; align-items: center; cursor: pointer;
-      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      user-select: none !important; -webkit-user-select: none !important; -webkit-touch-callout: none !important;
       transition: background 0.15s, border 0.15s; border: 1px solid transparent;
     }
-    .picker-item.holding { background: rgba(255, 82, 82, 0.18); border-color: var(--danger); }
-    .picker-item:active { background: #333; }
+    .picker-item * {
+      user-select: none !important; -webkit-user-select: none !important; -webkit-touch-callout: none !important; pointer-events: none;
+    }
+    .picker-item.holding { background: rgba(255, 82, 82, 0.22); border-color: var(--danger); transform: scale(0.99); }
     .picker-plus {
       width: 30px; height: 30px; border-radius: 50%; background: rgba(0, 200, 117, 0.15);
       color: var(--primary); display: flex; align-items: center; justify-content: center;
@@ -280,10 +282,9 @@
 
   <div class="container">
 
-    <!-- PAGE 1: DIARY (LIFESUM STYLE) -->
+    <!-- PAGE 1: DIARY -->
     <div id="tab-diet" class="page-section active">
 
-      <!-- Circular Summary Card -->
       <div class="summary-card">
         <div class="ring-row">
           <div class="ring-side-stat">
@@ -308,7 +309,6 @@
           </div>
         </div>
 
-        <!-- 3 Macro Bars -->
         <div class="macros-grid">
           <div class="macro-item">
             <div class="macro-title">Carbs</div>
@@ -328,17 +328,15 @@
         </div>
       </div>
 
-      <!-- Meal Sections -->
       <div id="meals-container"></div>
 
-      <!-- Visual Water Tracker Card -->
       <div class="meal-card">
         <div class="meal-header">
           <div class="meal-info">
             <div class="meal-emoji">💧</div>
             <div>
               <div class="meal-name">Water Intake</div>
-              <div class="meal-sub" id="water-sub-text">0.00 / 4.00 L (Tap glass to add 250ml)</div>
+              <div class="meal-sub" id="water-sub-text">0.00 / 4.00 L (Tap glass)</div>
             </div>
           </div>
           <button class="btn-sec" style="padding:6px 10px; font-size:0.72rem;" onclick="resetWater()">Reset</button>
@@ -402,7 +400,7 @@
 
   </div>
 
-  <!-- Lifesum Bottom Navigation Bar -->
+  <!-- Bottom Navigation Bar -->
   <nav class="bottom-nav">
     <button class="nav-item active" onclick="switchPage('diet', this)">
       <span class="nav-icon">🥗</span>
@@ -422,7 +420,7 @@
     </button>
   </nav>
 
-  <!-- MODAL 1: LIFESUM FOOD PICKER & SEARCH SHEET -->
+  <!-- MODAL 1: FOOD PICKER & SEARCH SHEET -->
   <div class="modal" id="food-picker-modal">
     <div class="modal-sheet">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -436,7 +434,6 @@
 
       <input type="text" id="picker-search-input" placeholder="🔍 Search saved list (hold item 0.6s to Edit/Delete)..." oninput="renderPickerList(this.value)">
 
-      <!-- Quantity Entry Box (Shows when a food is tapped) -->
       <div id="portion-selector-box" style="display:none; background:#252525; padding:12px; border-radius:14px; margin-top:10px; border:1px solid var(--primary);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <strong id="selected-food-title" style="font-size:0.9rem; color:var(--primary);">Food Name</strong>
@@ -457,9 +454,9 @@
     <div class="modal-box">
       <h2 id="food-form-title" style="font-size:1rem; margin-bottom:12px;">Create Custom Food</h2>
       <div id="auto-search-box" style="background:var(--card-inner); padding:10px; border-radius:12px; margin-bottom:12px;">
-        <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px;">🌐 SMART SEARCH NUTRITION (ENGLISH + DESI)</div>
+        <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px;">🌐 SMART SEARCH NUTRITION</div>
         <div style="display:flex; gap:6px;">
-          <input type="text" id="auto-food-query" placeholder="e.g. Cucumber, Carrot, Chicken kasha..." onkeydown="if(event.key==='Enter') autoSearchFood()">
+          <input type="text" id="auto-food-query" placeholder="Search new food" onkeydown="if(event.key==='Enter') autoSearchFood()">
           <button class="btn-primary" style="width:85px;" onclick="autoSearchFood()">Search</button>
         </div>
         <div id="auto-search-status" style="font-size:0.7rem; color:var(--primary); margin-top:5px;"></div>
@@ -486,7 +483,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2B: LONG-PRESS ACTION POPUP (EDIT OR DELETE SAVED FOOD) -->
+  <!-- MODAL 2B: LONG-PRESS ACTION POPUP -->
   <div class="modal center-modal" id="food-action-modal">
     <div class="modal-box" style="text-align:center;">
       <h2 id="action-food-name" style="font-size:1rem; margin-bottom:6px; color:var(--primary);">Food Name</h2>
@@ -584,9 +581,8 @@
     let currentUser = null;
 
     // SEARCH-ONLY ENGLISH VEGETABLES, FRUITS, DESI DISHES & BODYBUILDING REFERENCE ENGINE
-    // (Never auto-injected into your foodsDb—zero duplicates!)
     const SEARCH_ENGINE_DB = [
-      // Common Vegetables & Salad Items (Clean English Names)
+      // Common Vegetables & Salad Items
       { name: "Cucumber (Kheera)", unit: "g", cal: 15, pro: 0.7, carb: 3.6, fat: 0.1, tags: ["cucumber", "kheera", "kakdi", "salad"] },
       { name: "Carrot (Gajar)", unit: "g", cal: 41, pro: 0.9, carb: 9.6, fat: 0.2, tags: ["carrot", "gajar"] },
       { name: "Tomato (Tamatar)", unit: "g", cal: 18, pro: 0.9, carb: 3.9, fat: 0.2, tags: ["tomato", "tamatar"] },
@@ -615,6 +611,7 @@
       { name: "Orange (Santra)", unit: "g", cal: 47, pro: 0.9, carb: 11.8, fat: 0.1, tags: ["orange", "santra"] },
       { name: "Pomegranate (Anar)", unit: "g", cal: 83, pro: 1.7, carb: 18.7, fat: 1.2, tags: ["pomegranate", "anar"] },
       { name: "Mango (Aam)", unit: "g", cal: 60, pro: 0.8, carb: 15.0, fat: 0.4, tags: ["mango", "aam"] },
+      { name: "Lemon (Nimbu)", unit: "pcs", cal: 17, pro: 0.6, carb: 5.4, fat: 0.2, tags: ["lemon", "nimbu"] },
 
       // Desi Non-Veg & Egg Curries
       { name: "Chicken Kasha", unit: "g", cal: 195, pro: 17.5, carb: 5.5, fat: 11.5, tags: ["chicken kasha", "chicken kosha", "kasha"] },
@@ -731,12 +728,15 @@
       el._t = setTimeout(() => el.classList.remove('show'), 2000);
     }
 
-    // Strict 0.6s Long-Press for Meal Log Delete Button
+    // Pointer-based 0.6s Long-Press for Meal Log Delete Button
     function attachLongPressDelete(el, foodId) {
       let timer = null;
       let triggered = false;
 
-      const start = () => {
+      el.oncontextmenu = (e) => { e.preventDefault(); return false; };
+
+      el.addEventListener('pointerdown', (e) => {
+        if (e.button && e.button !== 0) return;
         triggered = false;
         el.classList.add('holding');
         timer = setTimeout(() => {
@@ -746,37 +746,34 @@
           deleteFood(foodId);
           showToast('Deleted');
         }, 600);
-      };
+      });
 
       const cancel = () => {
         clearTimeout(timer);
         el.classList.remove('holding');
       };
 
-      el.addEventListener('touchstart', start, { passive: true });
-      el.addEventListener('touchend', () => {
+      el.addEventListener('pointerup', () => {
         cancel();
         if (!triggered) showToast('Hold ✕ 0.6s to delete');
       });
-      el.addEventListener('touchmove', cancel, { passive: true });
-      el.addEventListener('mousedown', start);
-      el.addEventListener('mouseup', () => {
-        cancel();
-        if (!triggered) showToast('Hold ✕ 0.6s to delete');
-      });
-      el.addEventListener('mouseleave', cancel);
-      el.addEventListener('contextmenu', (e) => e.preventDefault());
+      el.addEventListener('pointercancel', cancel);
+      el.addEventListener('pointerleave', cancel);
     }
 
-    // Strict 0.6s Long-Press for Saved Food List Items (Tap = Select, Long-Press = Edit/Delete Menu)
+    // Pointer-based 0.6s Long-Press for Saved Food Items (Blocks Android text-selection menu)
     function attachLongPressSavedFood(el, foodId) {
       let timer = null;
       let longPressed = false;
-      let moved = false;
+      let startX = 0, startY = 0;
 
-      const start = () => {
+      el.oncontextmenu = (e) => { e.preventDefault(); return false; };
+
+      el.addEventListener('pointerdown', (e) => {
+        if (e.button && e.button !== 0) return;
         longPressed = false;
-        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
         el.classList.add('holding');
         timer = setTimeout(() => {
           longPressed = true;
@@ -784,35 +781,29 @@
           if (navigator.vibrate) navigator.vibrate(45);
           openFoodActionMenu(foodId);
         }, 600);
-      };
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
+          clearTimeout(timer);
+          el.classList.remove('holding');
+        }
+      });
 
       const cancel = () => {
         clearTimeout(timer);
         el.classList.remove('holding');
       };
 
-      el.addEventListener('touchstart', start, { passive: true });
-      el.addEventListener('touchmove', () => {
-        moved = true;
+      el.addEventListener('pointerup', (e) => {
+        const wasHolding = el.classList.contains('holding');
         cancel();
-      }, { passive: true });
-      el.addEventListener('touchend', (e) => {
-        cancel();
-        if (!longPressed && !moved) {
-          e.preventDefault();
+        if (!longPressed && wasHolding) {
           selectFoodToLog(foodId);
         }
       });
-
-      el.addEventListener('mousedown', start);
-      el.addEventListener('mouseleave', cancel);
-      el.addEventListener('mouseup', () => {
-        cancel();
-        if (!longPressed && !moved) {
-          selectFoodToLog(foodId);
-        }
-      });
-      el.addEventListener('contextmenu', (e) => e.preventDefault());
+      el.addEventListener('pointercancel', cancel);
+      el.addEventListener('pointerleave', cancel);
     }
 
     function openFoodActionMenu(foodId) {
@@ -1286,9 +1277,9 @@
 
       googleBtn.style.display = 'block';
       statusEl.style.color = 'var(--primary)';
-      statusEl.innerText = "Searching English & Desi nutrition database...";
+      statusEl.innerText = "Searching nutrition database...";
 
-      // 1. Built-in SEARCH_ENGINE_DB (English Vegetables, Fruits, Desi Curries & Staples)
+      // 1. Built-in SEARCH_ENGINE_DB (Cucumber, Carrot, Fruits, Desi Curries & Staples)
       const scored = SEARCH_ENGINE_DB.map(item => {
         let best = strSimilarity(query, item.name);
         if (item.tags) {
